@@ -1,22 +1,53 @@
 
-name: Daily Report
+name: Daily Weather Email
 
 on:
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 1 * * *'
+
   workflow_dispatch:
 
 jobs:
-  daily-report:
+  weather-email:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate daily report
+      - name: Get Coimbatore Weather
+        id: weather
         run: |
-          echo "Daily Report"
-          echo "Date: $(date)"
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Daily report workflow completed!"
+          WEATHER=$(curl --fail --silent --show-error \
+            "https://wttr.in/Coimbatore?format=3")
+
+          echo "report=$WEATHER" >> "$GITHUB_OUTPUT"
+
+      - name: Send Daily Weather Email
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+
+          from: ${{ secrets.MAIL_USERNAME }}
+          to: ${{ secrets.MAIL_TO }}
+
+          subject: "Daily Weather Report - Coimbatore"
+
+          body: |
+            Good Morning!
+
+            Here is your daily weather report.
+
+            Location: Coimbatore, Tamil Nadu
+
+            Weather:
+            ${{ steps.weather.outputs.report }}
+
+            Have a great day!
+
+            Sent automatically using GitHub Actions.
