@@ -1,0 +1,22 @@
+
+name: Daily Report
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate daily report
+        run: |
+          echo "Daily Report"
+          echo "Date: $(date)"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Daily report workflow completed!"
